@@ -15,8 +15,8 @@
 	"category": "communication",
 	"hasDependency": true,
 	"hasOwnDeamon": true,
-	"changelog": "https://doc.jeedom.com/#language#/plugins/communication/gsh/changelog",
-	"documentation": "https://doc.jeedom.com/#language#/plugins/communication/gsh/",
+	"changelog": "https://doc.jeedom.com/plugins/communication/gsh/#language#/changelog",
+	"documentation": "https://doc.jeedom.com/plugins/communication/gsh/#language#/",
 	"language": [
 		"de_DE",
 		"en_US",
@@ -34,6 +34,6 @@
 		"mobile",
 		"v4"
 	],
-	"changelog_beta": "https://doc.jeedom.com/#language#/plugins/communication/gsh/beta/changelog",
-	"documentation_beta": "https://doc.jeedom.com/#language#/plugins/communication/gsh/beta"
+	"changelog_beta": "https://doc.jeedom.com/plugins/communication/gsh/beta/#language#/changelog",
+	"documentation_beta": "https://doc.jeedom.com/plugins/communication/gsh/beta/#language#/"
 }
