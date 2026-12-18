@@ -42,12 +42,12 @@ if (init('response_type') == 'code') {
 	}
 
 	// Check if user is an Admin
-	if (!isConnect('admin') && !isset($error)) {
+	if (!isConnect('admin') && $error == '') {
 		$error = __('Merci de vous connecter avec un compte Admin', __FILE__);
 	}
 
 	// If something failed prompt a login page
-	if (!isset($error)) {
+	if ($error != '') {
 		?>
 		<html>
 		<head>
@@ -68,7 +68,7 @@ if (init('response_type') == 'code') {
 				}
 				?>
 				<h2 id="welcome_message">{{Merci de vous connecter à votre Jeedom pour configurer la connexion avec Google}}</h2>
-				<form method='post' action='<?php echo $_SERVER["PHP_SELF"]; ?>' style="margin:10px">
+				<form method='post' action='<?php echo htmlspecialchars($_SERVER["SCRIPT_NAME"], ENT_QUOTES); ?>' style="margin:10px">
 					<div class="form-group row"><div class="col-sm-4 col-md-4 col-lg-2 offset-md-4 offset-lg-5">
 						<input class="form-control" name="username" placeholder="{{Nom d'utilisateur}}">
 					</div></div>
@@ -96,14 +96,25 @@ if (init('response_type') == 'code') {
 		<?php
 		die();
 	}
-	if (init('client_id') == config::byKey('gshs::clientId', 'gsh')) {
+	$clientId = (string) config::byKey('gshs::clientId', 'gsh');
+	$redirectUri = (string) init('redirect_uri');
+	if (
+		$clientId != ''
+		&& hash_equals($clientId, (string) init('client_id'))
+		&& preg_match('#^https://oauth-redirect(-sandbox)?\.googleusercontent\.com/r/[A-Za-z0-9_-]+$#', $redirectUri)
+	) {
 		$authorization_code = config::genKey();
 		config::save('OAuthAuthorizationCode', $authorization_code, 'gsh');
-		header('Location: ' . init('redirect_uri') . '?code=' . $authorization_code . '&state=' . init('state'));
+		header('Location: ' . $redirectUri . '?code=' . urlencode($authorization_code) . '&state=' . urlencode(init('state')));
+	} else {
+		http_response_code(400);
 	}
+	die();
 } elseif (
-	$_POST['client_id'] == config::byKey('gshs::clientId', 'gsh') 
-	&& $_POST['client_secret'] == config::byKey('gshs::clientSecret', 'gsh')
+	config::byKey('gshs::clientId', 'gsh') != ''
+	&& config::byKey('gshs::clientSecret', 'gsh') != ''
+	&& hash_equals((string) config::byKey('gshs::clientId', 'gsh'), (string) ($_POST['client_id'] ?? ''))
+	&& hash_equals((string) config::byKey('gshs::clientSecret', 'gsh'), (string) ($_POST['client_secret'] ?? ''))
 ) {
 	if (!in_array(init('type', 'sh'), array('df', 'sh'))) {
 		echo 'Le type ne peut etre que sh ou df';
@@ -114,9 +125,9 @@ if (init('response_type') == 'code') {
 	header('\'Access-Control-Allow-Origin\': *');
 	header('\'Access-Control-Allow-Headers\': \'Content-Type, Authorization\'');
 	if (
-		$_POST['grant_type'] == 'authorization_code' 
-		&& $_POST['code'] == config::byKey('OAuthAuthorizationCode', 'gsh') 
+		($_POST['grant_type'] ?? '') == 'authorization_code'
 		&& config::byKey('OAuthAuthorizationCode', 'gsh') != ''
+		&& hash_equals((string) config::byKey('OAuthAuthorizationCode', 'gsh'), (string) ($_POST['code'] ?? ''))
 	) {
 		config::save('OAuthAuthorizationCode', '', 'gsh');
 		$access_token = config::genKey();
@@ -131,9 +142,9 @@ if (init('response_type') == 'code') {
 		);
 		echo json_encode($response);
 	} elseif (
-		$_POST['grant_type'] == 'refresh_token' 
-		&& $_POST['refresh_token'] == config::byKey('OAuthRefreshToken' . init('type', 'sh'), 'gsh') 
+		($_POST['grant_type'] ?? '') == 'refresh_token'
 		&& config::byKey('OAuthRefreshToken' . init('type', 'sh'), 'gsh') != ''
+		&& hash_equals((string) config::byKey('OAuthRefreshToken' . init('type', 'sh'), 'gsh'), (string) ($_POST['refresh_token'] ?? ''))
 	) {
 		$access_token = config::genKey();
 		config::save('OAuthAccessToken' . init('type', 'sh'), $access_token, 'gsh');
